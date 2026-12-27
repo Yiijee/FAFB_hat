@@ -1,0 +1,7 @@
+# Ignore PNG images
+*.png
+
+# Ignore figure making folder
+figures/
+local_putative_working_directory/
+un_tracked_scripts/

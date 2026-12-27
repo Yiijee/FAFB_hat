@@ -321,8 +321,28 @@ class hat_fafb():
             if len(side_ids) > 0:
                 neuron_clusters.append(navis.NeuronList([n for n in neuron_list if n.id in side_ids]))
         return neuron_clusters
-    
-    def _detect_bundle(self, neuron_list, bundle_diameter_ratio: float = 0.5,
+
+    def _assess_diameter(self, neuron_list):
+        """
+        Assess the diameter of the neuron bundles.
+        """
+        diameters = []
+        for i in range(len(neuron_list)):
+            query_n = neuron_list[i]
+            distances = []
+            for j in range(len(neuron_list)):
+                if i != j: 
+                    results = query_n.dist_dots(neuron_list[j])
+                    distances.append(results[0])
+            distances = np.stack(distances)
+            bundle_diameter = np.min(np.max(distances, axis=0))
+            # if a neuron is at the center, the estimated distance is radius
+            # if a neuron is at the periphery, the estimated distance is the diameter
+            # let's use the median
+            diameters.append(bundle_diameter)
+        return np.median(diameters)
+
+    def _detect_bundle(self, neuron_list,bundle_diameter, bundle_diameter_ratio: float = 0.5,
                        neighbor_ratio: float = 0.3):
         """ Detect bundles in the neuron list based on the bundle diameter ratio and neighbor ratio.
         """
@@ -335,7 +355,6 @@ class hat_fafb():
                     results = query_n.dist_dots(neuron_list[j])
                     distances.append(results[0])
             distances = np.stack(distances)
-            bundle_diameter = np.min(np.max(distances, axis=0))
             threshold = bundle_diameter * bundle_diameter_ratio
             nearby_neurons = np.sum(distances < threshold, axis=0)
             query_bundle = query_n.copy()
@@ -353,9 +372,16 @@ class hat_fafb():
         hemi_meta_df, _ = self._get_hemileage_meta(self.hemilineage_meta_file)
         CBF_clusters = self._neuron_clustering(CBF_dps, hemi_meta_df)
 
+        diameters = []
+        for cluster in CBF_clusters:
+            diameter = self._assess_diameter(cluster)
+            diameters.append(diameter)
+
+        global_diameter = np.mean(diameters)
+        print(f"Lineage:{self.hemileage} Global diameter: {global_diameter}")
         bundles = []
         for cluster in CBF_clusters:
-            bundle = self._detect_bundle(cluster, bundle_diameter_ratio=bundle_diameter_ratio,
+            bundle = self._detect_bundle(cluster, global_diameter, bundle_diameter_ratio=bundle_diameter_ratio,
                                          neighbor_ratio=neighbor_ratio)
             if len(bundle) > 0:
                 bundles.append(bundle)
