@@ -49,8 +49,9 @@ Scripts in `src/stage1_download_register/` use `hat_fafb.register_meshes()` to f
    * all other hemilineages' mirrored whole-neuron dotprops (`*_target_scores.csv`), and
    * point retention relative to the mirrored CBF (`integrity = hat.points.size / mirror_query_CBF.points.size`, `*_integrity.csv`).
 2. **Manual Curation & Refinement (`refine_hat.ipynb`)**: Loads the grid-search CSVs, selects the parameter pair maximizing:
-   $$\text{discrimination\_margin} = 2 \cdot s_{\text{self}} - \max(s_{\text{target}}) - 1$$
-   $$\text{weighted\_margin} = \operatorname{clip}(\text{normalized\_margin},\, 0,\, 0.8) \times \operatorname{clip}(\text{integrity},\, 0,\, 0.5)$$
+   $$\mathrm{discrimination\ margin} = 2 \cdot s_{\mathrm{self}} - \max(s_{\mathrm{target}}) - 1$$
+
+   $$\mathrm{weighted\ margin} = \mathrm{clip}(\mathrm{normalized\ margin},\, 0,\, 0.8) \times \mathrm{clip}(\mathrm{integrity},\, 0,\, 0.5)$$
    (taking `argmax(weighted_margin[0:25])`, with `neighbor_ratio = max(optimal_nratio, 0.2)` and fallbacks `bdr=1, nr=0.5`), visualizes the bundle in 3D against `JRC2018U`, lets you manually override `(bundle_diameter_ratio, neighbor_ratio)`, and saves `{hemileage}_hat_bundles.pkl`.
    * **`refine_hat.ipynb` is the up-to-date manual refinement notebook** targeting `FAFB_lineage_dev` (using the `global_diameter` version of `src/HAT_FAFB.py`). The older 217 MB `HAT_FAFB.ipynb` in `local_putative_working_directory/lineage_mapping_EM/` targeted the legacy `FAFB_lineage` directory and contained one-off manual construction for edge-case hemilineages (`ALl1_ventral`, `DM3__prim`, `DM4__prim`, `LB0_posterior`, `MBp1`–`MBp4`, `SIPa1_dorsal`, `VPNd2`).
 3. **Symmetrization & Voxel Export (`save_bundle_sym.py`, `save_bundle_nrrd.py`)**: Mirrors each `{hemileage}_hat_bundles.pkl` across `JRC2018U`, combines both hemispheres, and saves `{hemileage}_hat_bundles_sym.pkl` and `{hemileage}_hat_bundles.nrrd` (+ `.png`).
@@ -65,9 +66,9 @@ For each hemilineage, CBF dotprops (`k=100`, `resample=0.38`) are split by hemis
 2. **Per-neuron bundle diameter**:
    $$D_i = \min_{p \in n_i} \max_{j \neq i} d_{i,j}(p)$$
 3. **Cluster median & global diameter** (improves left/right symmetry compared to per-neuron diameter):
-   $$D_C = \operatorname{median}_{i \in C}(D_i), \qquad D_{\text{global}} = \operatorname{mean}_{C}(D_C)$$
+   $$D_C = \mathrm{median}_{i \in C}(D_i), \qquad D_{\mathrm{global}} = \mathrm{mean}_{C}(D_C)$$
 4. **Point retention rule** (with `bundle_diameter_ratio` $= r_d$ and `neighbor_ratio` $= r_n$):
-   $$\text{keep } p \in n_i \iff \sum_{j \neq i} \mathbf{1}\!\left[d_{i,j}(p) < D_{\text{global}} \cdot r_d\right] \ge \max(|C| \cdot r_n,\, 2)$$
+   $$\text{keep } p \in n_i \iff \sum_{j \neq i} \mathbf{1}\!\left[d_{i,j}(p) < D_{\mathrm{global}} \cdot r_d\right] \ge \max(|C| \cdot r_n,\, 2)$$
 5. **Combine**: Kept points and tangent vectors (`vect`) from all neurons and both hemispheres are combined via `navis.combine_neurons` into `{hemileage}_hat_bundles.pkl`.
 
 > When `save=True`, `hat_bundle()` writes `bundle_diameter_ratio` and `neighbor_ratio` into `{hemileage}_attributes.json`.
