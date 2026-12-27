@@ -5,3 +5,5 @@
 figures/
 local_putative_working_directory/
 un_tracked_scripts/
+__pycache__/
+.vscode/
