@@ -66,7 +66,9 @@ For each hemilineage, CBF dotprops (`k=100`, `resample=0.38`) are split by hemis
 2. **Per-neuron bundle diameter**:
    $$D_i = \min_{p \in n_i} \max_{j \neq i} d_{i,j}(p)$$
 3. **Cluster median & global diameter** (improves left/right symmetry compared to per-neuron diameter):
-   $$D_C = \mathrm{median}_{i \in C}(D_i), \qquad D_{\mathrm{global}} = \mathrm{mean}_{C}(D_C)$$
+   $$D_C = \mathrm{median}_{i \in C}(D_i)$$
+
+   $$D_{\mathrm{global}} = \mathrm{mean}_{C}(D_C)$$
 4. **Point retention rule** (with `bundle_diameter_ratio` $= r_d$ and `neighbor_ratio` $= r_n$):
    $$\text{keep } p \in n_i \iff \sum_{j \neq i} \mathbf{1}\!\left[d_{i,j}(p) < D_{\mathrm{global}} \cdot r_d\right] \ge \max(|C| \cdot r_n,\, 2)$$
 5. **Combine**: Kept points and tangent vectors (`vect`) from all neurons and both hemispheres are combined via `navis.combine_neurons` into `{hemileage}_hat_bundles.pkl`.
